@@ -1,0 +1,21 @@
+; 乘法：从输入按数值读取两个整数 x 和 y（要求 y >= 0），用循环累加计算 x * y，按数值输出
+            -2 x                    ; 读 x
+            -2 y                    ; 读 y
+
+loop:       Z y done                ; y <= 0 时结束循环
+            x Z                     ; Z = -x
+            Z r                     ; r = r + x
+            Z Z                     ; Z 清零
+            one y                   ; y = y - 1
+            Z Z loop                ; 继续循环
+
+done:       r -2                    ; 按数值输出 r
+            nl -1                   ; 输出换行
+            Z Z -1                  ; 停机
+
+x:          .word 0
+y:          .word 0
+r:          .word 0
+one:        .word 1
+nl:         .word '\n'
+Z:          .word 0

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>subleq-lab · SUBLEQ 单指令虚拟机实验台</title>
+  <meta name="description" content="纯前端、零依赖的 SUBLEQ 单指令集计算机实验台：汇编、单步、运行，观察内存变化。">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>subleq-lab</h1>
+      <p class="sub">SUBLEQ 单指令集计算机实验台 · 所有代码和输入只在浏览器本地处理，不会上传</p>
+    </div>
+    <a class="src-link" href="https://github.com/temptation2017/subleq-lab" rel="noopener">GitHub 源码</a>
+  </header>
+
+  <main>
+    <section class="panel editor-panel">
+      <div class="panel-head">
+        <h2>汇编代码</h2>
+        <div class="examples" id="examples" aria-label="示例程序"></div>
+      </div>
+      <textarea id="source" spellcheck="false" aria-label="SUBLEQ 汇编代码"></textarea>
+      <ul id="errors" class="errors" aria-live="polite"></ul>
+
+      <div class="controls">
+        <button id="btn-load" class="primary">汇编并装载</button>
+        <button id="btn-step">单步</button>
+        <button id="btn-run">连续运行</button>
+        <button id="btn-pause" disabled>暂停</button>
+        <button id="btn-reset">重置</button>
+        <label class="speed">速度
+          <input id="speed" type="range" min="0" max="100" value="40">
+          <span id="speed-label"></span>
+        </label>
+        <label class="limit">步数上限
+          <input id="limit" type="number" min="1" step="1" value="10000000">
+        </label>
+      </div>
+      <div class="status" id="status" aria-live="polite">尚未装载</div>
+      <div class="stats">
+        <span>指令指针 IP：<b id="ip">-</b></span>
+        <span>已执行步数：<b id="steps">0</b></span>
+        <span>已读输入：<b id="consumed">0</b></span>
+      </div>
+
+      <details class="help">
+        <summary>语法与指令说明</summary>
+        <ul>
+          <li>每条指令三个操作数 <code>a b c</code>：<code>mem[b] = mem[b] - mem[a]</code>，若结果 ≤ 0 则跳到地址 <code>c</code>，否则执行下一条。省略 <code>c</code> 时默认为下一条指令的地址。</li>
+          <li>操作数之间用空格或逗号分隔；<code>;</code> 或 <code>#</code> 之后为注释；<code>名字:</code> 定义标签，操作数可写 <code>标签</code>、<code>标签+1</code>、<code>标签-2</code>。</li>
+          <li><code>.word</code> 定义数据：数字（十进制或 <code>0x</code> 十六进制）、字符 <code>'A'</code>、字符串 <code>"abc\n"</code>、标签及其偏移。<code>$</code> 表示当前字的地址。</li>
+          <li><code>a = -1</code>：从输入读一个字符（码点）写入 <code>mem[b]</code>，输入用完写入 -1，读到的值 ≤ 0 时跳到 <code>c</code>。</li>
+          <li><code>a = -2</code>：从输入读一个十进制整数写入 <code>mem[b]</code>（跳过空白），读不到写入 -1。</li>
+          <li><code>b = -1</code>：把 <code>mem[a]</code> 按字符输出；<code>b = -2</code>：把 <code>mem[a]</code> 按十进制数值输出。输出后总是执行下一条。</li>
+          <li>跳转到负数地址（通常是 -1）时停机。</li>
+        </ul>
+      </details>
+    </section>
+
+    <section class="panel side-panel">
+      <div class="io">
+        <div>
+          <h2>输入</h2>
+          <textarea id="input" spellcheck="false" aria-label="程序输入" placeholder="程序通过 -1 或 -2 读取这里的内容"></textarea>
+        </div>
+        <div>
+          <h2>输出</h2>
+          <pre id="output" class="output" aria-label="程序输出"></pre>
+          <div class="codes" id="codes"></div>
+        </div>
+      </div>
+
+      <div class="mem-head">
+        <h2>内存</h2>
+        <label><input type="checkbox" id="show-all"> 显示全部内存</label>
+      </div>
+      <div class="legend">
+        <span><i class="sw ip"></i>当前指令</span>
+        <span><i class="sw rd"></i>刚读取</span>
+        <span><i class="sw wr"></i>刚写入</span>
+      </div>
+      <div class="mem-wrap">
+        <table class="mem" id="mem">
+          <thead><tr><th>地址</th><th>标签</th><th>数值</th><th>字符</th><th>源码行</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>SUBLEQ：Subtract and Branch if Less than or equal to zero。MIT 许可证。</p>
+  </footer>
+
+  <script src="js/subleq.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

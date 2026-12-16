@@ -1,0 +1,39 @@
+; 斐波那契数列：按数值输出前 15 项，各项之间用空格分隔
+; a 为当前项，b 为下一项，n 为剩余项数
+
+loop:       Z n done                ; n <= 0 时结束
+            a -2                    ; 按数值输出 a
+            sp -1                   ; 输出空格
+
+            t t
+            a Z                     ; Z = -a
+            Z t                     ; t = a
+            Z Z
+            b Z                     ; Z = -b
+            Z t                     ; t = a + b
+            Z Z
+
+            a a                     ; a = b
+            b Z
+            Z a
+            Z Z
+
+            b b                     ; b = t（= 原来的 a + b）
+            t Z
+            Z b
+            Z Z
+
+            one n                   ; n = n - 1
+            Z Z loop
+
+done:       nl -1
+            Z Z -1
+
+a:          .word 0
+b:          .word 1
+n:          .word 15
+t:          .word 0
+one:        .word 1
+sp:         .word ' '
+nl:         .word '\n'
+Z:          .word 0

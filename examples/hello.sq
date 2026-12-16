@@ -1,0 +1,9 @@
+; Hello World：用自修改代码移动字符串指针，逐个输出字符
+loop:       hello -1            ; 输出 hello 指向的字符（b = -1 表示按字符输出）
+            minus1 loop         ; 输出指令的第一个操作数 +1，指向下一个字符
+            minus1 check+1      ; 检查指令的第二个操作数也 +1
+check:      Z hello -1          ; 若该字符为 0（字符串结尾）则跳到 -1 停机
+            Z Z loop            ; 无条件跳回 loop
+minus1:     .word -1
+hello:      .word "你好，SUBLEQ！\n" 0
+Z:          .word 0

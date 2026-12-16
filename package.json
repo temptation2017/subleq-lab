@@ -1,0 +1,11 @@
+{
+  "name": "subleq-lab",
+  "version": "1.0.0",
+  "description": "纯前端、零依赖的 SUBLEQ 单指令虚拟机实验台",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test",
+    "test:browser": "node scripts/browser-check.mjs"
+  }
+}

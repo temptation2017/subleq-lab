@@ -1,0 +1,7 @@
+; 回显输入：逐个读入字符并原样输出，输入结束（读到 -1）时停机
+loop:       -1 ch done          ; 读一个字符到 ch，读到 -1 或 0 时跳到 done
+            ch -1               ; 输出 ch
+            Z Z loop
+done:       Z Z -1
+ch:         .word 0
+Z:          .word 0

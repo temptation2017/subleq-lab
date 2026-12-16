@@ -1,0 +1,68 @@
+; 倒序输出输入：先把输入字符依次存进缓冲区 buf，输入结束后从后往前输出
+; 借助自修改代码实现“间接寻址”：把指针 p 写进其他指令的操作数
+
+; ---------- 读取阶段 ----------
+read:       -1 ch prep              ; 读一个字符到 ch，输入结束（-1）跳到 prep
+
+            st+1 st+1               ; st 的 b 操作数清零
+            p Z                     ; Z = -p
+            Z st+1                  ; st 的 b 操作数 = p
+            Z Z                     ; Z 清零
+
+st:         ch 0                    ; mem[p] = 0 - ch = -ch（先存成相反数，下面再变回来）
+
+            n1 n1                   ; 下面四个需要间接访问 mem[p] 的操作数先清零
+            n2a n2a
+            n2a+1 n2a+1
+            n3+1 n3+1
+            p Z
+            Z n1                    ; 再把 p 填进去
+            Z n2a
+            Z n2a+1
+            Z n3+1
+            Z Z
+
+            t t                     ; t = 0
+n1:         0 t                     ; t = 0 - (-ch) = ch
+n2a:        0 0                     ; mem[p] = 0
+            t Z                     ; Z = -ch
+n3:         Z 0                     ; mem[p] = 0 - (-ch) = ch
+            Z Z
+
+            m1 p                    ; p = p + 1，指向下一个空位
+            Z Z read
+
+; ---------- 输出阶段 ----------
+prep:       one p                   ; p = p - 1，指向最后一个字符
+
+print:      t t
+            bufm1 t                 ; t = -(buf - 1)
+            p Z                     ; Z = -p
+            Z t                     ; t = p - buf + 1
+            Z Z
+            Z t done                ; t <= 0 即 p < buf，输出完毕
+            Z Z ldprep              ; 否则继续输出 mem[p]
+
+ldprep:     ld ld                   ; ld 的 a 操作数清零
+            p Z
+            Z ld                    ; ld 的 a 操作数 = p
+            Z Z
+            t t
+ld:         0 t                     ; t = -mem[p] = -ch
+            t o                     ; o = -t = ch
+            o -1                    ; 输出字符
+            o o                     ; o 清零
+            one p                   ; p = p - 1
+            Z Z print
+
+done:       Z Z -1
+
+ch:         .word 0
+Z:          .word 0
+t:          .word 0
+o:          .word 0
+m1:         .word -1
+one:        .word 1
+p:          .word buf
+bufm1:      .word buf-1             ; 缓冲区起始地址减 1
+buf:        .word 0
