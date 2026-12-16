@@ -38,7 +38,7 @@ ws.addEventListener('message', (ev) => {
   if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
   if (msg.method === 'Runtime.exceptionThrown') problems.push('未捕获异常：' + JSON.stringify(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text));
   if (msg.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(msg.params.type)) problems.push('控制台 ' + msg.params.type);
-  if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') problems.push('日志错误：' + msg.params.entry.text);
+  if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') problems.push('日志错误：' + msg.params.entry.text + ' ' + (msg.params.entry.url || ''));
 });
 function send(method, params = {}) {
   return new Promise((r) => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
